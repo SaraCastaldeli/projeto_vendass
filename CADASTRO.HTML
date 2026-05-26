@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro — Lumière Joias</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+  <style>
+    .register-wrapper {
+      min-height: 100vh;
+      background: var(--dark);
+      padding: 3rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .register-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    }
+    .register-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .steps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2.5rem;
+    }
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .step-circle {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+    .step-circle.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--dark);
+      font-weight: 600;
+    }
+    .step-circle.done {
+      background: rgba(39,174,96,0.2);
+      border-color: rgba(39,174,96,0.5);
+      color: #6fcf97;
+    }
+    .step-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .step-line {
+      width: 60px;
+      height: 1px;
+      background: rgba(201,168,76,0.2);
+      margin: 0 0.5rem;
+      margin-bottom: 1.4rem;
+    }
+    .register-card {
+      background: var(--dark-card);
+      border: var(--border-gold);
+      padding: 2.5rem;
+      position: relative;
+    }
+    .register-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 40%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .section-divider {
+      display: flex; align-items: center; gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .section-divider span {
+      font-size: 0.65rem; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--gold);
+      white-space: nowrap;
+    }
+    .section-divider::before, .section-divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(201,168,76,0.15);
+    }
+    .password-strength {
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      margin-top: 0.5rem;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .strength-bar {
+      height: 100%;
+      width: 0%;
+      transition: all 0.3s ease;
+      border-radius: 2px;
+    }
+    .strength-text {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+    .terms-check .form-check-input {
+      background: transparent;
+      border-color: rgba(201,168,76,0.3);
+      border-radius: 0;
+    }
+    .terms-check .form-check-input:checked {
+      background-color: var(--gold);
+      border-color: var(--gold);
+    }
+    .terms-link { color: var(--gold); text-decoration: none; }
+    .input-icon-group { position: relative; }
+    .input-icon-group .bi {
+      position: absolute; right: 1rem; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted); font-size: 0.85rem;
+    }
+    .toggle-pass { cursor: pointer; pointer-events: all !important; }
+  </style>
+</head>
+<body>
+  <div class="register-wrapper">
+    <div class="container" style="max-width: 720px;">
+ 
+      <!-- Header -->
+      <div class="register-header animate-fade-up">
+        <a href="login.html" style="text-decoration:none;">
+          <div class="auth-logo">LUMIÈRE<small>JOIAS FINAS</small></div>
+        </a>
+        <div class="gold-divider my-2"></div>
+        <p class="auth-subtitle">Crie sua conta exclusiva</p>
+      </div>
+ 
+      <!-- Steps -->
+      <div class="steps-bar animate-fade-up animate-delay-1">
+        <div class="step-item">
+          <div class="step-circle active" id="step1">1</div>
+          <span class="step-label">Dados</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <div class="step-circle" id="step2">2</div>
+          <span class="step-label">Endereço</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <div class="step-circle" id="step3">3</div>
+          <span class="step-label">Confirmação</span>
+        </div>
+      </div>
+ 
+      <!-- Card -->
+      <div class="register-card animate-fade-up animate-delay-2">
+        <form id="registerForm" novalidate>
+ 
+          <!-- SEÇÃO 1: DADOS PESSOAIS -->
+          <div class="section-divider"><span>Dados Pessoais</span></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label-custom">Nome *</label>
+              <input type="text" class="form-control form-control-dark" id="nome"
+                placeholder="Seu nome" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Sobrenome *</label>
+              <input type="text" class="form-control form-control-dark" id="sobrenome"
+                placeholder="Seu sobrenome" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">CPF *</label>
+              <input type="text" class="form-control form-control-dark" id="cpf"
+                placeholder="000.000.000-00" maxlength="14" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Data de Nascimento *</label>
+              <input type="date" class="form-control form-control-dark" id="nascimento" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Telefone *</label>
+              <input type="tel" class="form-control form-control-dark" id="telefone"
+                placeholder="(00) 00000-0000" maxlength="15" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Gênero</label>
+              <select class="form-select form-select-dark" id="genero">
+                <option value="">Selecione...</option>
+                <option>Feminino</option>
+                <option>Masculino</option>
+                <option>Prefiro não informar</option>
+              </select>
+            </div>
+          </div>
+ 
+          <!-- SEÇÃO 2: ACESSO -->
+          <div class="section-divider mt-4"><span>Dados de Acesso</span></div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label-custom">E-mail *</label>
+              <div class="input-icon-group">
+                <input type="email" class="form-control form-control-dark" id="email"
+                  placeholder="seu@email.com" required>
+                <i class="bi bi-envelope"></i>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Senha *</label>
+              <div class="input-icon-group">
+                <input type="password" class="form-control form-control-dark" id="senha"
+                  placeholder="Mínimo 8 caracteres" required minlength="8">
+                <i class="bi bi-eye toggle-pass" id="toggleSenha"></i>
+              </div>
+              <div class="password-strength">
+                <div class="strength-bar" id="strengthBar"></div>
+              </div>
+              <p class="strength-text" id="strengthText">Digite uma senha segura</p>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Confirmar Senha *</label>
+              <div class="input-icon-group">
+                <input type="password" class="form-control form-control-dark" id="confirmarSenha"
+                  placeholder="Repita a senha" required>
+                <i class="bi bi-eye toggle-pass" id="toggleConfirmar"></i>
+              </div>
+              <p class="strength-text" id="matchText"></p>
+            </div>
+          </div>
+ 
+          <!-- SEÇÃO 3: ENDEREÇO -->
+          <div class="section-divider mt-4"><span>Endereço Principal</span></div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label-custom">CEP *</label>
+              <input type="text" class="form-control form-control-dark" id="cep"
+                placeholder="00000-000" maxlength="9" required>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label-custom">Rua / Logradouro *</label>
+              <input type="text" class="form-control form-control-dark" id="rua"
+                placeholder="Rua, Avenida..." required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">Número *</label>
+              <input type="text" class="form-control form-control-dark" id="numero"
+                placeholder="Nº" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">Complemento</label>
+              <input type="text" class="form-control form-control-dark" id="complemento"
+                placeholder="Apto, Bloco...">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">Bairro *</label>
+              <input type="text" class="form-control form-control-dark" id="bairro"
+                placeholder="Bairro" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Cidade *</label>
+              <input type="text" class="form-control form-control-dark" id="cidade"
+                placeholder="Cidade" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Estado *</label>
+              <select class="form-select form-select-dark" id="estado" required>
+                <option value="">Selecione...</option>
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+                <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+                <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+                <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+                <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+                <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+                <option selected>SP</option><option>SE</option><option>TO</option>
+              </select>
+            </div>
+          </div>
+ 
+          <!-- TERMOS -->
+          <div class="mt-4 mb-4">
+            <div class="form-check terms-check">
+              <input class="form-check-input" type="checkbox" id="termos" required>
+              <label class="form-check-label" for="termos"
+                style="font-size:0.78rem; color:var(--text-light); line-height:1.5;">
+                Li e aceito os <a href="#" class="terms-link">Termos de Uso</a> e a
+                <a href="#" class="terms-link">Política de Privacidade</a> da Lumière Joias.
+              </label>
+            </div>
+            <div class="form-check terms-check mt-2">
+              <input class="form-check-input" type="checkbox" id="newsletter">
+              <label class="form-check-label" for="newsletter"
+                style="font-size:0.78rem; color:var(--text-muted); line-height:1.5;">
+                Quero receber novidades, lançamentos e ofertas exclusivas por e-mail.
+              </label>
+            </div>
+          </div>
+ 
+          <!-- Alert -->
+          <div id="registerAlert" class="alert-gold p-3 mb-3 d-none"></div>
+ 
+          <!-- Buttons -->
+          <div class="d-flex gap-3">
+            <a href="login.html" class="btn btn-outline-gold flex-fill">
+              ← Voltar
+            </a>
+            <button type="submit" class="btn btn-gold flex-fill">
+              <span>Criar Conta</span>
+            </button>
+          </div>
+ 
+          <p class="text-center mt-3" style="font-size:0.75rem; color:var(--text-muted);">
+            Já tem uma conta? <a href="login.html" style="color:var(--gold); text-decoration:none;">Entrar</a>
+          </p>
+        </form>
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Toggle passwords
+    function togglePassword(toggleId, inputId) {
+      const toggle = document.getElementById(toggleId);
+      const input = document.getElementById(inputId);
+      toggle.addEventListener('click', () => {
+        input.type = input.type === 'password' ? 'text' : 'password';
+        toggle.classList.toggle('bi-eye');
+        toggle.classList.toggle('bi-eye-slash');
+      });
+    }
+    togglePassword('toggleSenha', 'senha');
+    togglePassword('toggleConfirmar', 'confirmarSenha');
+ 
+    // Password strength
+    document.getElementById('senha').addEventListener('input', function() {
+      const val = this.value;
+      const bar = document.getElementById('strengthBar');
+      const text = document.getElementById('strengthText');
+      let strength = 0;
+      if (val.length >= 8) strength++;
+      if (/[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+ 
+      const levels = [
+        { w: '0%', c: 'transparent', t: '' },
+        { w: '25%', c: '#e74c3c', t: 'Muito fraca' },
+        { w: '50%', c: '#e67e22', t: 'Fraca' },
+        { w: '75%', c: '#f1c40f', t: 'Razoável' },
+        { w: '100%', c: '#27ae60', t: 'Forte ✓' },
+      ];
+      const l = levels[strength];
+      bar.style.width = l.w;
+      bar.style.background = l.c;
+      text.textContent = l.t;
+      text.style.color = l.c;
+    });
+ 
+    // Confirm password match
+    document.getElementById('confirmarSenha').addEventListener('input', function() {
+      const senha = document.getElementById('senha').value;
+      const text = document.getElementById('matchText');
+      if (this.value === senha && senha.length > 0) {
+        text.textContent = 'Senhas coincidem ✓';
+        text.style.color = '#27ae60';
+      } else {
+        text.textContent = 'Senhas não coincidem';
+        text.style.color = '#e74c3c';
+      }
+    });
+ 
+    // CPF mask
+    document.getElementById('cpf').addEventListener('input', function() {
+      let v = this.value.replace(/\D/g, '');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      this.value = v;
+    });
+ 
+    // Phone mask
+    document.getElementById('telefone').addEventListener('input', function() {
+      let v = this.value.replace(/\D/g, '');
+      v = v.replace(/^(\d{2})(\d)/, '($1) $2');
+      v = v.replace(/(\d{5})(\d)/, '$1-$2');
+      this.value = v;
+    });
+ 
+    // CEP mask
+    document.getElementById('cep').addEventListener('input', function() {
+      let v = this.value.replace(/\D/g, '');
+      v = v.replace(/(\d{5})(\d)/, '$1-$2');
+      this.value = v;
+    });
+ 
+    // Form submit
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const alert = document.getElementById('registerAlert');
+      const nome = document.getElementById('nome').value;
+      const termos = document.getElementById('termos').checked;
+ 
+      if (!termos) {
+        alert.textContent = 'Você precisa aceitar os Termos de Uso para continuar.';
+        alert.classList.remove('d-none');
+        return;
+      }
+ 
+      alert.style.background = 'rgba(39, 174, 96, 0.1)';
+      alert.style.borderColor = 'rgba(39, 174, 96, 0.3)';
+      alert.style.color = '#6fcf97';
+      alert.textContent = `Conta criada com sucesso! Bem-vindo(a), ${nome}! Redirecionando...`;
+      alert.classList.remove('d-none');
+      setTimeout(() => { window.location.href = 'home.html'; }, 2000);
+    });
+ 
+    // Steps visual feedback (simulate)
+    document.querySelectorAll('.form-control-dark, .form-select-dark').forEach(el => {
+      el.addEventListener('change', updateSteps);
+    });
+ 
+    function updateSteps() {
+      const nome = document.getElementById('nome').value;
+      const email = document.getElementById('email').value;
+      const cep = document.getElementById('cep').value;
+ 
+      if (nome) document.getElementById('step1').classList.add('active');
+      if (email) {
+        document.getElementById('step1').classList.replace('active', 'done');
+        document.getElementById('step1').innerHTML = '<i class="bi bi-check"></i>';
+        document.getElementById('step2').classList.add('active');
+      }
+      if (cep) {
+        document.getElementById('step2').classList.replace('active', 'done');
+        document.getElementById('step2').innerHTML = '<i class="bi bi-check"></i>';
+        document.getElementById('step3').classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
